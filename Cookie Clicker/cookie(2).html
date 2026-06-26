@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>cookie Clicker</title>
+
+    <style>
+        body {
+            background-color: antiquewhite;
+            text-align: center;
+        }
+
+        h1 {
+            color: crimson;
+            font-size: 36px;
+        }
+
+        button {
+            width: 150px;
+            height: 40px;
+            background-color: rgb(180, 169, 71);
+            border: none;
+            font-size: 24px;
+            border-radius: 20px;
+        }
+
+        button :hover {
+            background-color: rgb(168, 160, 72);
+            cursor: pointer;
+        }
+
+        p {
+            font-size: 24px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>🍪 cookie Clicker</h1>
+    <button id="ClickButton">🍪 Click me</button>
+
+    <p>Cookies:<span id="cookieAmount">0</span></p>
+    <button id="bakerbutton">buy auto baker (10 cookies )</button>
+    <p>auto baker:<span id="bakeramount">0</span></P>
+    <script>
+        let ClickButton = document.getElementById
+            ("ClickButton")
+        let cookieAmount = document.getElementById
+            ("cookieAmount");
+        let bakerbutton = document.getElementById
+            ("bakerbutton")
+        let bakeramount = document.getElementById
+            ("bakeramount");
+
+        ClickButton.addEventListener("click", () => {
+            cookieAmount.innerText++;
+        })
+
+    </script>
+</body>
+
+</html>
