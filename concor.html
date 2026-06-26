@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Battle for Territory</title>
+
+<style>
+body{
+    font-family:Arial,sans-serif;
+    background:#121212;
+    color:white;
+    text-align:center;
+    margin:0;
+}
+
+h1{
+    margin:20px;
+}
+
+#game{
+    width:100%;
+    max-width:1000px;
+    height:500px;
+    background:#1f2937;
+    margin:auto;
+    position:relative;
+    overflow:hidden;
+    border:3px solid #444;
+}
+
+.base{
+    position:absolute;
+    width:80px;
+    height:120px;
+    top:190px;
+}
+
+#playerBase{
+    left:20px;
+    background:#2563eb;
+}
+
+#enemyBase{
+    right:20px;
+    background:#dc2626;
+}
+
+.unit{
+    position:absolute;
+    width:20px;
+    height:20px;
+    border-radius:50%;
+}
+
+.player{
+    background:#60a5fa;
+}
+
+.enemy{
+    background:#f87171;
+}
+
+#controls{
+    margin:20px;
+}
+
+button{
+    padding:12px 24px;
+    font-size:16px;
+    cursor:pointer;
+}
+
+#stats{
+    margin:10px;
+    font-size:20px;
+}
+</style>
+</head>
+<body>
+
+<h1>Battle for Territory</h1>
+
+<div id="stats">
+Player Base HP: <span id="playerHP">100</span>
+|
+Enemy Base HP: <span id="enemyHP">100</span>
+</div>
+
+<div id="controls">
+<button onclick="spawnPlayer()">Send Troops</button>
+</div>
+
+<div id="game">
+<div id="playerBase" class="base"></div>
+<div id="enemyBase" class="base"></div>
+</div>
+
+<script>
+const game = document.getElementById("game");
+
+let playerHP = 100;
+let enemyHP = 100;
+
+const units = [];
+
+function updateStats(){
+    document.getElementById("playerHP").textContent = playerHP;
+    document.getElementById("enemyHP").textContent = enemyHP;
+}
+
+function spawnPlayer(){
+    createUnit(100,250,2,"player");
+}
+
+function spawnEnemy(){
+    createUnit(880,250,-2,"enemy");
+}
+
+function createUnit(x,y,speed,type){
+    const el = document.createElement("div");
+    el.className = "unit " + type;
+    game.appendChild(el);
+
+    units.push({
+        x,y,speed,type,el
+    });
+}
+
+setInterval(spawnEnemy,1500);
+
+function gameLoop(){
+
+    units.forEach((u,index)=>{
+
+        u.x += u.speed;
+
+        u.el.style.left = u.x + "px";
+        u.el.style.top = u.y + "px";
+
+        if(u.type==="player" && u.x > 860){
+            enemyHP -= 5;
+            game.removeChild(u.el);
+            units.splice(index,1);
+        }
+
+        if(u.type==="enemy" && u.x < 80){
+            playerHP -= 5;
+            game.removeChild(u.el);
+            units.splice(index,1);
+        }
+    });
+
+    if(playerHP <= 0){
+        alert("Defeat!");
+        location.reload();
+    }
+
+    if(enemyHP <= 0){
+        alert("Victory!");
+        location.reload();
+    }
+
+    updateStats();
+    requestAnimationFrame(gameLoop);
+}
+
+updateStats();
+gameLoop();
+</script>
+let gold = 100;
+let wave = 1;
+
+function earnGold(amount){
+    gold += amount;
+    document.getElementById("gold").textContent = gold;
+}
+
+function spawnPlayer(type){
+
+    let cost = {
+        soldier: 20,
+        tank: 50
+    };
+
+    if(gold < cost[type]) return;
+
+    gold -= cost[type];
+
+    if(type === "soldier"){
+        createUnit(100,250,2,"player",30,5);
+    }
+
+    if(type === "tank"){
+        createUnit(100,250,1,"player",100,15);
+    }
+}
+</body>
+</html>

@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Battle Command</title>
+
+<style>
+body{
+    margin:0;
+    background:#111827;
+    color:white;
+    font-family:Arial,sans-serif;
+    text-align:center;
+}
+
+h1{
+    margin:10px;
+}
+
+#topbar{
+    display:flex;
+    justify-content:center;
+    gap:25px;
+    padding:10px;
+    flex-wrap:wrap;
+    background:#1f2937;
+}
+
+button{
+    padding:10px 15px;
+    border:none;
+    border-radius:6px;
+    cursor:pointer;
+    font-weight:bold;
+}
+
+#soldierBtn{background:#3b82f6;color:white;}
+#tankBtn{background:#22c55e;color:white;}
+
+#game{
+    position:relative;
+    width:100%;
+    max-width:1100px;
+    height:500px;
+    margin:15px auto;
+    background:linear-gradient(#374151,#1f2937);
+    overflow:hidden;
+    border:3px solid #374151;
+}
+
+.base{
+    position:absolute;
+    width:90px;
+    height:140px;
+    top:180px;
+}
+
+#playerBase{
+    left:10px;
+    background:#2563eb;
+}
+
+#enemyBase{
+    right:10px;
+    background:#dc2626;
+}
+
+.unit{
+    position:absolute;
+    border-radius:50%;
+}
+
+.soldier.player{
+    width:18px;
+    height:18px;
+    background:#93c5fd;
+}
+
+.soldier.enemy{
+    width:18px;
+    height:18px;
+    background:#fca5a5;
+}
+
+.tank.player{
+    width:32px;
+    height:22px;
+    background:#60a5fa;
+    border-radius:4px;
+}
+
+.tank.enemy{
+    width:32px;
+    height:22px;
+    background:#ef4444;
+    border-radius:4px;
+}
+
+.hpbar{
+    position:absolute;
+    height:4px;
+    background:lime;
+}
+
+#message{
+    font-size:30px;
+    margin-top:10px;
+    font-weight:bold;
+}
+</style>
+</head>
+<body>
+
+<h1>Battle Command</h1>
+
+<div id="topbar">
+    <div>Gold: <span id="gold">100</span></div>
+    <div>Wave: <span id="wave">1</span></div>
+    <div>Your Base: <span id="playerHP">200</span></div>
+    <div>Enemy Base: <span id="enemyHP">200</span></div>
+
+    <button id="soldierBtn" onclick="spawnPlayer('soldier')">
+        Soldier ($2)
+    </button>
+
+    <button id="tankBtn" onclick="spawnPlayer('tank')">
+        Tank ($6)
+    </button>
+</div>
+
+<div id="game">
+    <div id="playerBase" class="base"></div>
+    <div id="enemyBase" class="base"></div>
+</div>
+
+<div id="message"></div>
+
+<script>
+const game = document.getElementById("game");
+
+let gold = 100;
+let wave = 1;
+
+let playerBaseHP = 200;
+let enemyBaseHP = 200;
+
+const units = [];
+
+function updateUI(){
+    goldEl.textContent = gold;
+    waveEl.textContent = wave;
+    playerHPEl.textContent = playerBaseHP;
+    enemyHPEl.textContent = enemyBaseHP;
+}
+
+const goldEl = document.getElementById("gold");
+const waveEl = document.getElementById("wave");
+const playerHPEl = document.getElementById("playerHP");
+const enemyHPEl = document.getElementById("enemyHP");
+
+function createUnit(x,type,team){
+
+    const el = document.createElement("div");
+    el.className = `unit ${type} ${team}`;
+
+    const hpbar = document.createElement("div");
+    hpbar.className = "hpbar";
+
+    game.appendChild(el);
+    game.appendChild(hpbar);
+
+    let stats;
+
+    if(type==="soldier"){
+        stats = {
+            hp:40,
+            maxHp:40,
+            damage:8,
+            speed:1.5
+        };
+    }else{
+        stats = {
+            hp:120,
+            maxHp:120,
+            damage:20,
+            speed:0.8
+        };
+    }
+
+    units.push({
+        x,
+        y:250 + (Math.random()*80-40),
+        team,
+        type,
+        el,
+        hpbar,
+        ...stats
+    });
+}
+
+function spawnPlayer(type){
+
+    const cost = {
+        soldier:20,
+        tank:60
+    };
+
+    if(gold < cost[type]) return;
+
+    gold -= cost[type];
+
+    createUnit(120,type,"player");
+    updateUI();
+}
+
+function spawnEnemyWave(){
+
+    for(let i=0;i<wave+2;i++){
+
+        setTimeout(()=>{
+
+            let type = Math.random() > 0.75
+                ? "tank"
+                : "soldier";
+
+            createUnit(930,type,"enemy");
+
+        },i*600);
+
+    }
+
+    wave++;
+}
+
+setInterval(spawnEnemyWave,9000);
+
+setInterval(()=>{
+    gold += 5;
+    updateUI();
+},1000);
+
+function distance(a,b){
+    return Math.hypot(a.x-b.x,a.y-b.y);
+}
+
+function gameLoop(){
+
+    for(let i=units.length-1;i>=0;i--){
+
+        let u = units[i];
+
+        let enemyFound = null;
+
+        for(let j=0;j<units.length;j++){
+
+            if(i===j) continue;
+
+            let other = units[j];
+
+            if(other.team!==u.team &&
+               distance(u,other)<25){
+
+                enemyFound = other;
+                break;
+            }
+        }
+
+        if(enemyFound){
+
+            enemyFound.hp -= u.damage * 0.05;
+
+        }else{
+
+            if(u.team==="player"){
+                u.x += u.speed;
+            }else{
+                u.x -= u.speed;
+            }
+        }
+
+        if(u.team==="player" && u.x > 980){
+
+            enemyBaseHP -= u.damage;
+            u.hp = 0;
+        }
+
+        if(u.team==="enemy" && u.x < 80){
+
+            playerBaseHP -= u.damage;
+            u.hp = 0;
+        }
+
+        u.el.style.left = u.x+"px";
+        u.el.style.top = u.y+"px";
+
+        u.hpbar.style.left = u.x+"px";
+        u.hpbar.style.top = (u.y-8)+"px";
+
+        let width = Math.max(
+            0,
+            (u.hp/u.maxHp)*30
+        );
+
+        u.hpbar.style.width = width+"px";
+
+        if(u.hp <= 0){
+
+            game.removeChild(u.el);
+            game.removeChild(u.hpbar);
+
+            if(u.team==="enemy"){
+                gold += 10;
+            }
+
+            units.splice(i,1);
+        }
+    }
+
+    if(playerBaseHP <= 0){
+
+        document.getElementById("message")
+            .textContent = "DEFEAT";
+        return;
+    }
+
+    if(enemyBaseHP <= 0){
+
+        document.getElementById("message")
+            .textContent = "VICTORY";
+        return;
+    }
+
+    updateUI();
+
+    requestAnimationFrame(gameLoop);
+}
+
+updateUI();
+spawnEnemyWave();
+gameLoop();
+</script>
+
+</body>
+</html>
